@@ -10,7 +10,9 @@
 */
 
 import { useCallback, useMemo, useRef, useState } from "react";
+import { useAuth } from "../context/AuthContext";
 import { useMemories } from "../hooks/useMemories";
+import { useMemorySearch } from "../hooks/useMemorySearch";
 import { isShared } from "../lib/store";
 import { WORLD_HEIGHT, WORLD_WIDTH, type Memory, type NewMemory } from "../types/memory";
 import { Blossom } from "./Blossom";
@@ -28,6 +30,7 @@ const DRAG_THRESHOLD = 6; // px of movement before a press counts as a pan
  * geography stays stable while you look.
  */
 export function Garden() {
+  const { user } = useAuth();
   const { memories, loading, error, plant } = useMemories();
 
   // Viewport offset: world is translated by this amount.
@@ -127,20 +130,24 @@ export function Garden() {
     [memories, viewMode],
   );
 
+  // Searches the backend (title/body/author, scoped server-side to the
+  // same "mine or shared" visibility as the garden itself) rather than
+  // filtering already-loaded memories client-side.
+  const trimmedQuery = query.trim();
+  const {
+    results: searchResults,
+    loading: searching,
+    error: searchError,
+  } = useMemorySearch(query, user?.id ?? null);
+
+  // Search results span both private and shared memories; narrow to
+  // whichever tab is open so a match never highlights across tabs.
   const matches = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return null;
+    if (searchResults === null) return null;
     return new Set(
-      visibleMemories
-        .filter(
-          (m) =>
-            m.title.toLowerCase().includes(q) ||
-            m.body.toLowerCase().includes(q) ||
-            m.author.toLowerCase().includes(q),
-        )
-        .map((m) => m.id),
+      searchResults.filter((m) => m.isShared === (viewMode === "shared")).map((m) => m.id),
     );
-  }, [visibleMemories, query]);
+  }, [searchResults, viewMode]);
 
   return (
     <div
@@ -213,11 +220,17 @@ export function Garden() {
           ? "Tending the garden…"
           : error
             ? error
-            : visibleMemories.length === 0
-              ? viewMode === "private"
-                ? "No private memories yet. Click anywhere to plant one — only you will see it."
-                : "No shared memories yet. Click anywhere to plant one for everyone."
-              : "Drag to wander · click open ground to plant"}
+            : trimmedQuery && searching
+              ? "Searching…"
+              : trimmedQuery && searchError
+                ? searchError
+                : trimmedQuery && matches !== null && matches.size === 0
+                  ? `No memories found for "${trimmedQuery}".`
+                  : visibleMemories.length === 0
+                    ? viewMode === "private"
+                      ? "No private memories yet. Click anywhere to plant one — only you will see it."
+                      : "No shared memories yet. Click anywhere to plant one for everyone."
+                    : "Drag to wander · click open ground to plant"}
       </div>
 
       {plantingSpot && (
