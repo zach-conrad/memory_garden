@@ -1,17 +1,30 @@
 /**
-*
-* Displays an animated loading screen while the application initializes
-*
-* Shows a blooming flower animation as the application verifies user
-* authentication and prepares the memory Gardens experience.
-* @packageDocumentation
+ * Provides the application's animated loading screen.
+ *
+ * This module contains the {@link LoadingScreen} component, which displays
+ * an animated blooming flower while the application initializes, verifies
+ * authentication, and prepares the Memory Gardens experience.
+ *
+ * @packageDocumentation
 */
 
 import { motion } from "framer-motion";
 
 const PETAL_COLORS = ["#e8a8bd", "#f0c75e", "#b7d4f0", "#d6b8ec", "#f0b48a"];
 
-/** Full-screen loading state: a flower blooms petal by petal while the app checks auth. */
+/**
+ * Displays the application's animated loading screen.
+ *
+ * The component presents a full-screen loading indicator featuring an
+ * animated flower that gradually blooms while the application completes
+ * initialization tasks, such as verifying the user's authentication state.
+ * The loading animation is implemented using Framer Motion to provide
+ * animated transitions for the flower stem, petals, and loading message.
+ *
+ * @returns A full-screen loading screen containing the animated flower and
+ * loading status message.
+ */
+
 export function LoadingScreen() {
   return (
     <div className="loading-screen" role="status" aria-label="Loading">

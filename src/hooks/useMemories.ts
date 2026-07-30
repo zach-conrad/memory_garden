@@ -1,10 +1,15 @@
 /** 
-*
-* Provides access to memory data and planting functionality.
-*
-* Retrieves memories from the application's data store, manges loading and error states
-* It also exposes function for creating new memories in the MG application
-* @packageDocumentation
+ * Provides access to memory data and memory-planting functionality.
+ *
+ * This module contains the {@link useMemories} hook, which retrieves memories
+ * from the application's data repository, tracks loading and error states,
+ * and exposes an action for creating new memories.
+ *
+ * The hook keeps consuming components independent of the underlying storage
+ * implementation, allowing memory data to come from local storage, Supabase,
+ * or another repository without changing the component interface.
+ *
+ * @packageDocumentation
 */
 
 import { useCallback, useEffect, useState } from "react";
@@ -13,9 +18,20 @@ import type { Memory, NewMemory } from "../types/memory";
 import { useAuth } from "../context/AuthContext";
 
 /**
- * Loads the garden's memories and exposes a `plant` action.
- * Components stay unaware of where data lives (local vs Supabase).
+ * Retrieves available memories and provides an action for planting new ones.
+ *
+ * The hook loads memories associated with the current authenticated user
+ * through the application's data repository. It tracks loading and error
+ * states while the request is in progress and prevents state updates after
+ * the consuming component has unmounted.
+ *
+ * The returned `plant` action creates a new memory through the repository and
+ * appends the resulting record to the local memory collection.
+ *
+ * @returns The current memories, loading state, error state, and memory
+ * creation action.
  */
+
 export function useMemories() {
   const { user } = useAuth();
   const [memories, setMemories] = useState<Memory[]>([]);

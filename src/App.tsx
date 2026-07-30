@@ -1,11 +1,12 @@
 /**
-*
-* Serves as the main entry point for the Memory Garden Application
-*
-* Initializes appliation-wide authentication and routes user to the appropriate interface
-* i.e landing page, garden, admin panel
-* or testing dashboard based on their authentication state and location
-* @packageDocumentation
+ * Serves as the main entry point for the Memory Gardens application.
+ *
+ * Initializes application-wide authentication and routes users to the
+ * appropriate interface, including the landing page, garden, administrative
+ * panel, or testing dashboard based on their authentication state and the
+ * current browser path.
+ *
+ * @packageDocumentation
 */
 
 import { AuthProvider, useAuth } from "./context/AuthContext";
@@ -16,11 +17,15 @@ import { TestPage } from "./components/TestPage";
 import { LoadingScreen } from "./components/LoadingScreen";
 
 /**
-* Selects the page displayed by the application based on authentication
-* state and the current browser path.
-*
-* @returns the loading screen, landing page, admin page, testing page,
-* or main garden interface
+ * Selects the page displayed by the application based on the user's
+ * authentication state and the current browser path.
+ *
+ * Authenticated users are routed to the appropriate application interface,
+ * while unauthenticated users are presented with the landing page. A loading
+ * screen is displayed while the authentication state is being determined.
+ *
+ * @returns The loading screen, landing page, administrative page, testing
+ * page, or main garden interface.
 */
 
 function AppContent() {
@@ -36,12 +41,12 @@ function AppContent() {
 }
 
 /**
-* Root component for MG application.
-*
-* Wraps the application in the authentication provider so child
-* components can access the current user and authentication actions
-*
-* @returns the complete Memory Gardens React application
+ * Root component for the Memory Gardens application.
+ *
+ * Wraps the application in the {@link AuthProvider} so that all child
+ * components have access to authentication state and actions.
+ *
+ * @returns The complete Memory Gardens React application.
 */
 
 export default function App() {

@@ -1,12 +1,16 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 /**
- * Verifies the query sent to Supabase/PostgREST for search — the actual
- * enforcement point for "never return another user's private memories" —
- * always ANDs the search filter with the mine-or-shared visibility filter,
- * and that the visibility filter itself can't be reshaped by a crafted
- * search term. RLS enforces the same rule again at the database, but this
- * confirms the app-level query never asks for more than it should.
+ * Verifies that memory search requests enforce the application's visibility
+ * rules.
+ *
+ * These tests confirm that search queries always combine the user's search
+ * criteria with the appropriate visibility restrictions, preventing searches
+ * from requesting another user's private memories. While database Row-Level
+ * Security (RLS) enforces the same rules, these tests ensure the application
+ * itself never constructs an overly permissive query.
+ *
+ * @packageDocumentation
  */
 
 const { calls, builderState } = vi.hoisted(() => ({

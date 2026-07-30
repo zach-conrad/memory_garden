@@ -1,10 +1,11 @@
 /**
-* 
-* Executes production health checks for the Memory Gardens application
-*
-* Defines diagnostic tests that verify backend connectivity, authentication, data acces,
-* and security policies to help monitor the application's overall health
-* @packageDocumentation
+ * Executes production health checks for the Memory Gardens application.
+ *
+ * Defines diagnostic checks that verify backend connectivity, authentication,
+ * memory access, image storage availability, and database security policies.
+ * These checks help authorized users monitor the application's overall health.
+ *
+ * @packageDocumentation
 */
 
 import { supabase } from "./supabase";
@@ -16,6 +17,18 @@ export interface CheckResult {
   detail: string;
   durationMs: number;
 }
+
+/**
+ * Executes a diagnostic check and records its result and duration.
+ *
+ * Errors thrown by the supplied check are converted into failed
+ * {@link CheckResult} objects so that one failed check does not interrupt the
+ * remaining health checks.
+ *
+ * @param name - Display name assigned to the diagnostic check.
+ * @param fn - Asynchronous function containing the diagnostic logic.
+ * @returns A promise that resolves with the completed check result.
+ */
 
 async function timed(
   name: string,
@@ -35,7 +48,24 @@ async function timed(
   }
 }
 
-/** Runs a fixed set of checks against the live backend — nothing here is mocked. */
+/**
+ * Runs the application's production health checks against the live backend.
+ *
+ * The checks verify Supabase connectivity, the current authentication session,
+ * memory retrieval, image storage access, and row-level security rules for
+ * private memories. All checks run concurrently and return individual pass or
+ * fail results.
+ *
+ * If Supabase is not configured, the function returns a single failed
+ * connectivity result instead of attempting the remaining checks.
+ *
+ * @param userId - Identifier of the authenticated user running the checks.
+ * This value is used when retrieving visible memories and verifying that
+ * private memories remain restricted to their owners.
+ * @returns A promise that resolves with the results of all production health
+ * checks.
+ */
+
 export async function runHealthChecks(userId: string): Promise<CheckResult[]> {
   if (!supabase) {
     return [

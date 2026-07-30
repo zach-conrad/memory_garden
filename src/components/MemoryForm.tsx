@@ -1,15 +1,20 @@
 /**
-* 
-* Provides the form used to create and plant new memories. 
-*
-* Collects user input for a memory, validates submitted data, and
-* creates new public or private memories within the MG (Memory Garden) application
-* @packageDocumentation
+ * Provides the form used to create and plant new memories.
+ *
+ * This module contains the {@link MemoryForm} component, which collects user
+ * input, validates memory information, and submits new public or private
+ * memories for planting within the Memory Gardens application.
+ *
+ * @packageDocumentation
 */
 
 import { useState } from "react";
 import { motion } from "framer-motion";
 import type { NewMemory } from "../types/memory";
+
+/**
+ * Properties accepted by the {@link MemoryForm} component.
+ */
 
 export interface MemoryFormProps {
   /** World coordinates of the chosen planting spot. */
@@ -21,9 +26,28 @@ export interface MemoryFormProps {
 }
 
 /**
- * Memory creation form (WBS 3.4). Text-only for the MVP — image upload
- * arrives with Supabase Storage in Milestone 2 (WBS 4.4).
+ * Displays the form used to plant a new memory.
+ *
+ * The form collects a memory title, story, optional author name, optional
+ * image attachment, and privacy preference. Submitted data is validated
+ * before being passed to the parent component through the
+ * {@link MemoryFormProps.onPlant} callback.
+ *
+ * Image uploads are limited to JPEG and PNG formats with a maximum size of
+ * 5 MB. Validation errors are displayed within the form, and the component
+ * prevents duplicate submissions while a memory is being created.
+ *
+ * Animated transitions are provided using Framer Motion.
+ *
+ * @param props - The properties used to configure the memory form.
+ * @param props.spot - Garden coordinates where the new memory will be planted.
+ * @param props.onPlant - Callback invoked when a valid memory is submitted.
+ * @param props.onCancel - Callback invoked when the form is cancelled.
+ * @param props.defaultShared - Initial privacy setting for the new memory.
+ * @returns An animated dialog that allows users to create and plant a new
+ * memory.
  */
+
 export function MemoryForm({ spot, onPlant, onCancel, defaultShared = true }: MemoryFormProps) {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");

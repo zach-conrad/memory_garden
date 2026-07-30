@@ -1,11 +1,12 @@
 /**
-* 
-* Displays the application's production health check dashboard.
-*
-* Provides authorized testers and administrators with a live view of application
-* health, allowing them to monitor system status and run
-* diagnostic checks.
-* @packageDocumentation
+ * Provides the application's production health-check dashboard.
+ *
+ * This module contains the {@link TestPage} component, which allows authorized
+ * testers and administrators to view application health results, run
+ * diagnostic checks manually, and monitor automatically refreshed system
+ * status information.
+ *
+ * @packageDocumentation
 */
 
 import { useCallback, useEffect, useState } from "react";
@@ -16,7 +17,24 @@ import { LoadingScreen } from "./LoadingScreen";
 
 const REFRESH_INTERVAL_S = 60;
 
-/** Live production health-check dashboard, gated to admins and testers. */
+/**
+ * Displays the production health-check dashboard.
+ *
+ * The component verifies that the current user has tester or administrator
+ * access before displaying diagnostic information. Authorized users can view
+ * individual health-check results, see the overall application status, run
+ * checks manually, and monitor the countdown until the next automatic check.
+ *
+ * Health checks run when the dashboard first loads and repeat at the interval
+ * defined by {@link REFRESH_INTERVAL_S}. While user permissions are being
+ * verified, the component displays a loading screen. Unauthorized users
+ * receive a restricted-access message instead of the dashboard.
+ *
+ * @returns The diagnostic dashboard, a loading screen while access is being
+ * checked, or a restricted-access message when the current user lacks the
+ * required permissions.
+*/
+
 export function TestPage() {
   const { user } = useAuth();
   const { canAccessTests, loading: checkingRole } = useUserRole();

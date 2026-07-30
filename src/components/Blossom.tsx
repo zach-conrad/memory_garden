@@ -1,14 +1,20 @@
 /**
-*
-* Renders an interactive flower representing a planted memory. 
-*
-* Displays procedurally generated blossoms based on memory data, allowing
-* users to view memory details by selecting a flower in the garden.
-* @packageDocumentation
+ * Provides the interactive flower component used to represent planted memories.
+ *
+ * This module contains the {@link Blossom} component, which creates a
+ * procedurally varied flower from memory data. Each memory produces a
+ * consistent flower based on its identifier, allowing the garden to display
+ * visual variety without storing additional flower properties.
+ *
+ * @packageDocumentation
 */
 
 import { motion } from "framer-motion";
 import type { Memory } from "../types/memory";
+
+/**
+ * Properties accepted by the {@link Blossom} component.
+ */
 
 export interface BlossomProps {
   memory: Memory;

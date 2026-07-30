@@ -1,22 +1,42 @@
 /**
-*
-* Displays the details of a selected memory.
-*
-* Presents a memory's title, author, date, privacy status, image, and
-* content in a dialog. This allows users to read individual memories planted
-* within the Memory Gardens application
-* @packageDocumentation
+ * Provides the dialog used to display individual memories.
+ *
+ * This module contains the {@link MemoryView} component, which presents the
+ * details of a selected memory, including its title, author, planting date,
+ * privacy status, optional image, and story.
+ *
+ * @packageDocumentation
 */
 
 import { motion } from "framer-motion";
 import type { Memory } from "../types/memory";
+
+/**
+ * Properties accepted by the {@link MemoryView} component.
+ */
 
 export interface MemoryViewProps {
   memory: Memory;
   onClose: () => void;
 }
 
-/** Memory viewing interface (WBS 3.5). */
+/**
+ * Displays the contents of a selected memory.
+ *
+ * The component presents the complete details of a memory in a modal dialog,
+ * including its title, author, planting date, privacy status, optional
+ * attached image, and story. Selecting the close button or clicking outside
+ * the dialog invokes the supplied close callback and returns the user to the
+ * garden.
+ *
+ * Animated transitions are provided using Framer Motion.
+ *
+ * @param props - The properties used to display the selected memory.
+ * @param props.memory - The memory whose information is displayed.
+ * @param props.onClose - Callback invoked when the dialog is closed.
+ * @returns An animated modal dialog displaying the selected memory.
+*/
+
 export function MemoryView({ memory, onClose }: MemoryViewProps) {
   const planted = new Date(memory.createdAt).toLocaleDateString(undefined, {
     year: "numeric",

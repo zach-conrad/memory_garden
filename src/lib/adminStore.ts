@@ -1,10 +1,11 @@
 /**
-*
-* Provides administrative data access and management functions
-* 
-* Contains helper functions for managing user profiles, user roles
-* and memories through the Supabase database, supporting admin features in Memory Garden
-* @packageDocumentation
+ * Provides administrative data access and management functions.
+ *
+ * Contains helper functions for retrieving user profiles, updating user roles,
+ * and managing memories through the Supabase database. These functions support
+ * the administrative features of the Memory Gardens application.
+ *
+ * @packageDocumentation
 */
 
 import { supabase } from "./supabase";
@@ -13,10 +14,13 @@ import type { Memory } from "../types/memory";
 import { WORLD_WIDTH, WORLD_HEIGHT } from "../types/memory";
 
 /**
-* Retreives all registerd user profiles for the administrative interface. 
-*
-* @returns a promise containing the available user profiles. 
-* @throws An error when Supabase is unavailable or the query fails.
+ * Retrieves all registered user profiles for the administrative interface.
+ *
+ * Profiles are returned in ascending order by email address.
+ *
+ * @returns A promise that resolves with the available user profiles. Returns
+ * an empty array when Supabase is unavailable.
+ * @throws An error if the profile query cannot be completed.
 */
 
 export async function listProfiles(): Promise<Profile[]> {
@@ -36,10 +40,12 @@ export async function listProfiles(): Promise<Profile[]> {
 }
 
 /**
-* Changes the access role assigned to a user.
-*
-* @returns a promise that resolves after the profile is updated.
-* @throws An error when the update cannot be completed.
+ * Changes the access role assigned to a user.
+ *
+ * @param userId - The identifier of the user whose role will be updated.
+ * @param role - The new role assigned to the user.
+ * @returns A promise that resolves after the user's profile has been updated.
+ * @throws An error if the role update cannot be completed.
 */
 
 export async function updateUserRole(userId: string, role: Role): Promise<void> {
@@ -49,10 +55,14 @@ export async function updateUserRole(userId: string, role: Role): Promise<void> 
 }
 
 /**
-* Retrieves the memories owned by a selected user.
-*
-* @returns A promise containing the user's memories.
-* @throws An error when the memory query fails.
+ * Retrieves all memories belonging to a selected user.
+ *
+ * Memories are returned in ascending order by their creation date.
+ *
+ * @param userId - The identifier of the user whose memories will be retrieved.
+ * @returns A promise that resolves with the user's memories. Returns an empty
+ * array when Supabase is unavailable.
+ * @throws An error if the memory query cannot be completed
 */
 
 export async function listMemoriesForUser(userId: string): Promise<Memory[]> {
@@ -75,11 +85,32 @@ export async function listMemoriesForUser(userId: string): Promise<Memory[]> {
   }));
 }
 
+/**
+ * Permanently deletes a memory from the database.
+ *
+ * @param memoryId - The identifier of the memory to delete.
+ * @returns A promise that resolves after the memory has been removed.
+ * @throws An error if the deletion cannot be completed.
+ */
+
 export async function deleteMemory(memoryId: string): Promise<void> {
   if (!supabase) return;
   const { error } = await supabase.from("memories").delete().eq("id", memoryId);
   if (error) throw error;
 }
+
+/**
+ * Creates a new memory for a selected user.
+ *
+ * Administrative memories are not planted through the interactive garden, so
+ * they are assigned a location near the center of the world with a small
+ * randomized offset.
+ *
+ * @param userId - The identifier of the user who will own the new memory.
+ * @param input - The title, body, and author information for the new memory.
+ * @returns A promise that resolves with the newly created memory.
+ * @throws An error if Supabase is unavailable or the memory cannot be created.
+ */
 
 export async function addMemoryForUser(
   userId: string,

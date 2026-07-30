@@ -1,10 +1,12 @@
 /**
-*
-* Provides an administrative interface for managing users and their memories. 
-*
-* Allows administrators to view user profiles, manage user roles, add new memories
-* and delete existing memories from the garden.
-* @packageDocumentation
+ * Provides the administrative interface for managing users and their memories.
+ *
+ * This module contains the {@link AdminPage} component, which allows authorized
+ * administrators to view registered user profiles, update user access roles,
+ * review memories belonging to individual users, create new memories on a
+ * user's behalf, and permanently delete existing memories.
+ *
+ * @packageDocumentation
 */
 
 import { useEffect, useState } from "react";
@@ -21,15 +23,23 @@ import { useUserRole } from "../hooks/useUserRole";
 import { LoadingScreen } from "./LoadingScreen";
 
 /**
- * Renders the administrative dashboard for managing users and memories.
+ * Displays the administrative dashboard for managing users and memories.
  *
- * The component verifies that the current user has administrator access,
- * loads registered profiles, displays memories belonging to the selected
- * user, and provides controls for updating roles, adding memories, and
- * deleting memories.
+ * The component verifies that the current user has administrator privileges
+ * before displaying administrative controls. Authorized administrators can
+ * browse registered user profiles, select a user to view their memories,
+ * update the user's access role, create memories on the user's behalf, and
+ * permanently delete existing memories.
+ *
+ * While administrator access is being verified, the component displays a
+ * loading screen. Users without administrator privileges receive a
+ * restricted-access message instead of the dashboard.
  *
  * @returns The administrative dashboard, a loading screen while access is
- * being checked, or a restricted-access message for non-administrators.
+ * being verified, or a restricted-access message when the current user does
+ * not have administrator privileges.
+ *
+ * @category Administration Components
  */
 
 export function AdminPage() {
@@ -58,11 +68,18 @@ export function AdminPage() {
   }, [isAdmin]);
 
 /**
-* Selects a user profile and tretrieves the memories owned by that user.
-*
-* @param profile - User profile selected from the administrative user list.
-* @returns A promise that resolves after the user's memories have been loaded.
-* @packageDocumentation
+   * Selects a user profile and loads the memories owned by that user.
+   *
+   * The selected profile is stored as the active user, any previously
+   * displayed error is cleared, and the add-memory form is closed. The
+   * function then retrieves the user's memories from the administrative
+   * data store and updates the displayed memory list.
+   *
+   * @param profile - The user profile selected from the administrative
+   * user list.
+   * @returns A promise that resolves after the user's memories have been
+   * loaded or an error state has been recorded.
+   * @category Administration Components
 */
 
   async function selectUser(profile: Profile) {
@@ -82,10 +99,17 @@ export function AdminPage() {
 
 /** 
 * Updates the access role assigned to the selected user.
-*
-* @param role - New role assigned to the selected profile.
-* @returns A promise that resolves after the role update completes.
-* @packageDocumentation
+   *
+   * The new role is saved through the administrative data store. After a
+   * successful update, the selected profile and the corresponding entry in
+   * the profile list are updated so that the interface immediately reflects
+   * the user's new permissions.
+   *
+   * @param role - The new access role assigned to the selected profile.
+   * A value of `null` removes special access from the user.
+   * @returns A promise that resolves after the role update has completed or
+   * an error state has been recorded.
+   * @category Administration Components
 */
 
   async function handleRoleChange(role: Role) {
@@ -104,12 +128,16 @@ export function AdminPage() {
   }
 
 /** 
-* Creates a new memory for the currently selected user.
-*
-* Validates the tite and story, submits the memory through the adminstrative 
-* data store, and updates the displa memory list.
-*
-* @returns A promise that resolves after the memory has been created.
+   * Permanently deletes a memory after receiving administrator confirmation.
+   *
+   * The function asks the administrator to confirm the deletion before
+   * removing the memory through the administrative data store. After a
+   * successful deletion, the memory is removed from the displayed list.
+   *
+   * @param memoryId - The unique identifier of the memory to delete.
+   * @returns A promise that resolves after the memory has been deleted, the
+   * administrator cancels the action, or an error state has been recorded.
+   * @category Administration Components
 */
 
   async function handleDelete(memoryId: string) {
@@ -126,6 +154,23 @@ export function AdminPage() {
     }
   }
 
+/**
+   * Creates a new memory for the currently selected user.
+   *
+   * The function verifies that a user has been selected and that the memory
+   * includes both a title and story. It then submits the memory through the
+   * administrative data store and adds the returned memory to the displayed
+   * list.
+   *
+   * When no author is entered, the selected user's full name is used. If the
+   * selected profile does not contain a full name, the author defaults to
+   * `"Anonymous"`. After a successful submission, the form fields are cleared
+   * and the add-memory form is closed.
+   *
+   * @returns A promise that resolves after the memory has been created,
+   * validation prevents submission, or an error state has been recorded.
+   * @category Administration Components
+*/
   async function handleAdd() {
     if (!selected) return;
     if (!newTitle.trim() || !newBody.trim()) {

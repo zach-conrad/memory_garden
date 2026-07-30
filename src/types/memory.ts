@@ -1,18 +1,21 @@
 /**
-* 
-* Defines memory-related types and shared garden dimensions.
-*
-* Contains the data models used to represent memories, new memory
-* submission, and constants in MG.
-* @packageDocumentation
+ * Defines memory-related types and shared garden dimensions.
+ *
+ * Contains the data models used to represent stored memories, new memory
+ * submissions, and the shared garden dimensions used throughout the Memory
+ * Gardens application.
+ *
+ * @packageDocumentation
 */
 
 /**
- * A memory planted in the garden.
+ * Represents a memory planted within the shared garden.
  *
- * `x` and `y` are world coordinates inside the shared 2D garden,
- * not screen pixels — the garden viewport pans over this space.
+ * Each memory stores its content, location, visibility, and optional image.
+ * The `x` and `y` coordinates represent positions within the garden's world
+ * space rather than screen pixels.
  */
+
 export interface Memory {
   id: string;
   title: string;
@@ -24,6 +27,7 @@ export interface Memory {
   y: number;
   createdAt: string; // ISO timestamp
   image?: File | string | null; //handle image file
+
   /** When true, every gardener can see this memory; when false, only its owner can. */
   isShared: boolean;
 }

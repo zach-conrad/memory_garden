@@ -1,11 +1,11 @@
 /** 
-* 
-* Manages user authentication and authentication state
-*
-* Provides authentication context for the application, including user
-* session management, Google sign-in, sing-out, and access to the 
-* current authenticated user.
-* @packageDocumentation
+ * Provides authentication state and actions throughout the application.
+ *
+ * This module manages Supabase user sessions and exposes the current
+ * authenticated user, authentication loading state, Google sign-in, and
+ * sign-out functionality through React context.
+ *
+ * @packageDocumentation
 */
 
 import {
@@ -18,6 +18,10 @@ import {
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 
+/**
+ * Authentication state and actions exposed by {@link AuthProvider}.
+ */
+
 export interface AuthContextValue {
   user: User | null;
   loading: boolean;
@@ -28,10 +32,21 @@ export interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 /**
-* Provides authentication state and actions to the application.
-*
-* The provider listens for Supabase authentication changes and exposes
-* the current user, loading state, Google sign-in, and sing-out actions
+ * Provides authentication state and actions to descendant components.
+ *
+ * The provider retrieves the current Supabase session when it mounts and
+ * listens for later authentication changes. It exposes the authenticated user,
+ * loading state, Google sign-in action, and sign-out action through
+ * {@link AuthContextValue}.
+ *
+ * When Supabase is not configured, authentication remains unavailable and the
+ * provider completes initialization without an active user session.
+ *
+ * @param props - The properties used to configure the provider.
+ * @param props.children - Application content wrapped by the authentication
+ * context.
+ * @returns A context provider containing the current authentication state and
+ * actions.
 */
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -81,10 +96,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 }
 
 /**
-* Retrieves the current authentication context. 
-*
-* @returns the signed-in user, loading state, and authentication functions.
-* @throws Error when used outside an AuthProvider.
+ * Retrieves the application's current authentication context.
+ *
+ * This hook must be called from a component rendered within an
+ * {@link AuthProvider}.
+ *
+ * @returns The current user, authentication loading state, and authentication
+ * actions.
+ * @throws {@link Error} When the hook is used outside an
+ * {@link AuthProvider}.
 */
 
 export function useAuth() {

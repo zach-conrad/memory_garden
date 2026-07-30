@@ -1,22 +1,40 @@
 /**
-*
-* Displays the application's landing page and sign-in screen.
-*
-* Presents an introduction to Memory Gardens and provides users with
-* an entry point to authenticate and begin exploring the garden. 
-* @packageDocumentation
+ * Provides the application's landing page.
+ *
+ * This module contains the {@link Landing} component, which introduces users
+ * to Memory Gardens and provides an entry point for authenticating before
+ * entering the interactive garden.
+ *
+ * @packageDocumentation
 */
 
 
 import { motion } from "framer-motion";
 
+/**
+ * Properties accepted by the {@link Landing} component.
+ */
+
 export interface LandingProps {
   onEnter: () => void;
 }
 
+
 /**
- * Landing page (WBS 3.1). One job: invite the visitor into the garden.
+ * Displays the application's landing page.
+ *
+ * The landing page introduces the Memory Gardens experience, presents a brief
+ * description of the application, and provides a button that allows users to
+ * begin the sign-in process. Animated elements are rendered using Framer
+ * Motion to create a gradual page entrance.
+ *
+ * @param props - The properties used to render the landing page.
+ * @param props.onEnter - Callback invoked when the user selects the
+ * sign-in button.
+ * @returns The animated landing page containing the application title,
+ * description, sign-in button, and usage instructions.
  */
+
 export function Landing({ onEnter }: LandingProps) {
   return (
     <main className="landing">

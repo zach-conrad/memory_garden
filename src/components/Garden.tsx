@@ -1,13 +1,12 @@
 /**
-*
-* Implements the interactive Memory Gardens environment. 
-*
-* Manages garden navigation, memory planting, searching, viewing 
-* and rendering of blossoms while coordinating user interactions
-* the shared and private garden spaces.
-*
-* @packageDocumentation
-*/
+ * Provides the interactive Memory Gardens environment.
+ *
+ * This module contains the {@link Garden} component, which manages navigation
+ * through the two-dimensional garden, memory planting, memory searching,
+ * blossom rendering, and switching between private and shared garden views.
+ *
+ * @packageDocumentation
+ */
 
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useAuth } from "../context/AuthContext";
@@ -23,12 +22,27 @@ import { AccountBadge } from "./AccountBadge";
 const DRAG_THRESHOLD = 6; // px of movement before a press counts as a pan
 
 /**
- * The garden itself (WBS 3.2 / 3.3 / 3.6): a 2D world the visitor
- * pans across by dragging. Clicking open ground plants a memory at
- * that spot; clicking a blossom opens it. The search field dims
- * non-matching blossoms instead of hiding them, so the garden's
- * geography stays stable while you look.
+ * Displays and manages the interactive Memory Gardens environment.
+ *
+ * The component renders a large two-dimensional garden that users can explore
+ * by dragging. Clicking open ground converts the pointer location into garden
+ * coordinates and opens a form for planting a new memory. Selecting an
+ * existing blossom opens the corresponding memory for viewing.
+ *
+ * Users can switch between private and shared garden views. Private memories
+ * appear only in the private garden, while shared memories appear only in the
+ * shared garden. Search results are limited to the active garden view, and
+ * nonmatching blossoms are visually dimmed rather than removed so that the
+ * garden's layout remains stable.
+ *
+ * The component also coordinates authentication state, memory loading,
+ * server-side searching, planting, viewport movement, and account navigation.
+ *
+ * @returns The interactive garden, including its navigation controls,
+ * blossoms, search interface, planting form, memory viewer, and status
+ * messages.
  */
+
 export function Garden() {
   const { user } = useAuth();
   const { memories, loading, error, plant } = useMemories();

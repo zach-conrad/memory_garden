@@ -1,24 +1,32 @@
 /**
-* Displays the authenticated user's profile avatar and account menu. 
-*
-* Renders a clickable account badge that lets the user navigate user-specific
-* options, and sign-out.
-*
-* @packageDocumentation
+ * Provides account-related user-interface components.
+ *
+ * This module contains the {@link AccountBadge} component, which displays
+ * information about the authenticated user and provides access to account
+ * actions and role-specific navigation.
+ *
+ * @packageDocumentation
 */
 
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useUserRole } from "../hooks/useUserRole";
 
-/** Circular avatar with a click-to-open account menu (admin/test links, sign out). 
-*
-* Displays the user's profile avatar or initials and provides access to
-* role-specific navigation options, including the Admin page, Test page,
-* and sign-out functionality.
-*
-* @returns A React component containing the user's account badge and dropdown menu,
-* or 'null' if no user is authenticated. 
+/** 
+ * Displays the authenticated user's profile avatar and account menu.
+ *
+ * The component renders either the user's profile image or the first
+ * initial of their displayed name. Selecting the avatar opens an account
+ * menu containing navigation options based on the user's assigned role.
+ *
+ * Administrators can access the Admin page, authorized testers can access
+ * the Tests page, and all authenticated users can sign out. The account
+ * menu closes automatically when the user clicks outside the component.
+ *
+ * @returns The account badge and its dropdown menu, or `null` when no user
+ * is authenticated.
+ *
+ * @category Authentication Components
 */
 
 export function AccountBadge() {
