@@ -22,13 +22,6 @@ export interface MemoryRepo {
   /** Scoped to what the signed-in user (`userId`) is allowed to see: their own memories plus anything marked shared. */
   list(userId: string | null): Promise<Memory[]>;
   add(input: NewMemory): Promise<Memory>;
-  /**
-   * Case-insensitive partial match against title/body/author, scoped to the
-   * same visibility rule as `list()` (own memories plus anything shared).
-   * Results are ordered by relevance (title match beats body/author match)
-   * then alphabetically by title. Returns `[]` for a blank/whitespace term.
-   */
-  search(term: string, userId: string | null): Promise<Memory[]>;
 }
 
 const LOCAL_KEY = "memory-gardens:memories";
@@ -38,28 +31,6 @@ function makeMemory(input: NewMemory): Memory {
     ...input,
     id: crypto.randomUUID(),
     createdAt: new Date().toISOString(),
-  };
-}
-
-/**
- * Ranks a memory's match quality against a (lowercased) search term: 0 is
- * strongest (exact title match), 3 weakest (only body/author matched).
- * Shared by both repos so relevance ordering behaves identically regardless
- * of which one is active.
- */
-function relevanceRank(memory: Pick<Memory, "title" | "body" | "author">, lowerTerm: string): number {
-  const title = memory.title.toLowerCase();
-  if (title === lowerTerm) return 0;
-  if (title.startsWith(lowerTerm)) return 1;
-  if (title.includes(lowerTerm)) return 2;
-  return 3;
-}
-
-/** Sorts by relevance to `lowerTerm`, then alphabetically by title. */
-function byRelevance(lowerTerm: string) {
-  return (a: Memory, b: Memory) => {
-    const rankDiff = relevanceRank(a, lowerTerm) - relevanceRank(b, lowerTerm);
-    return rankDiff !== 0 ? rankDiff : a.title.localeCompare(b.title);
   };
 }
 
@@ -79,19 +50,6 @@ const localRepo: MemoryRepo = {
     all.push(memory);
     localStorage.setItem(LOCAL_KEY, JSON.stringify(all));
     return memory;
-  },
-  async search(term, userId) {
-    const q = term.trim().toLowerCase();
-    if (!q) return [];
-    const all = await this.list(userId);
-    return all
-      .filter(
-        (m) =>
-          m.title.toLowerCase().includes(q) ||
-          m.body.toLowerCase().includes(q) ||
-          m.author.toLowerCase().includes(q),
-      )
-      .sort(byRelevance(q));
   },
 };
 
@@ -135,14 +93,6 @@ function rowToMemory(row: MemoryRow): Memory {
   };
 }
 
-// PostgREST treats , . ( ) : as structural in embedded filter strings
-// (used by .or() to separate/nest conditions) — escape them so a search
-// term containing any of these characters is matched literally instead
-// of corrupting the filter.
-function escapeForPostgrestFilter(value: string): string {
-  return value.replace(/[\\,.():]/g, "\\$&");
-}
-
 /** Milestone 2: shared garden backed by the `memories` table. */
 // milestone 3: implement the support for viewing the images of memories
 
@@ -160,28 +110,6 @@ const supabaseRepo: MemoryRepo = {
     const { data, error } = await query;
     if (error) throw error;
     return (data ?? []).map(rowToMemory);
-  },
-
-  async search(term, userId) {
-    const q = term.trim();
-    if (!q) return [];
-
-    const pattern = `%${escapeForPostgrestFilter(q)}%`;
-    const searchFilter = `title.ilike.${pattern},body.ilike.${pattern},author.ilike.${pattern}`;
-
-    let query = supabase!
-      .from("memories")
-      .select("id, title, body, author, x, y, image_path, is_shared, user_id, created_at")
-      .or(searchFilter);
-    // Chaining .or() again ANDs this visibility filter against the search
-    // filter above (each .or() call is its own query param, and PostgREST
-    // ANDs distinct params) — so results are always (title/body/author
-    // match) AND (mine OR shared), never just the former. That AND is what
-    // stops a search from ever surfacing another user's private memories.
-    query = userId ? query.or(`user_id.eq.${userId},is_shared.eq.true`) : query.eq("is_shared", true);
-    const { data, error } = await query;
-    if (error) throw error;
-    return (data ?? []).map(rowToMemory).sort(byRelevance(q.toLowerCase()));
   },
 
   async add(input) {

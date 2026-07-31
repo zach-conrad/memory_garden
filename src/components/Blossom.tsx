@@ -12,7 +12,6 @@ import type { Memory } from "../types/memory";
 
 export interface BlossomProps {
   memory: Memory;
-  dimmed: boolean;
   onOpen: (memory: Memory) => void;
 }
 
@@ -33,7 +32,7 @@ const PETAL_COLORS = ["#e8a8bd", "#f0c75e", "#b7d4f0", "#d6b8ec", "#f0b48a"];
  * The same memory always grows the same flower (seeded by its id),
  * so the garden looks alive without storing any extra fields.
  */
-export function Blossom({ memory, dimmed, onOpen }: BlossomProps) {
+export function Blossom({ memory, onOpen }: BlossomProps) {
   const petals = 5 + Math.floor(seeded(memory.id, 1) * 3); // 5–7
   const color = PETAL_COLORS[Math.floor(seeded(memory.id, 2) * PETAL_COLORS.length)];
   const stem = 26 + seeded(memory.id, 3) * 22; // 26–48px
@@ -45,7 +44,7 @@ export function Blossom({ memory, dimmed, onOpen }: BlossomProps) {
   return (
     <motion.button
       type="button"
-      className={`blossom${dimmed ? " blossom--dim" : ""}`}
+      className="blossom"
       style={{ left: memory.x, top: memory.y }}
       onClick={(e) => {
         e.stopPropagation();

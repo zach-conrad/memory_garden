@@ -208,33 +208,14 @@ button {
   background: rgba(51, 83, 68, 0.4);
 }
 
-.garden__search {
-  flex: 1;
-  min-width: 120px;
-  max-width: 340px;
-  background: var(--canopy);
-  border: 1px solid var(--hedge);
-  border-radius: 999px;
-  color: var(--mist);
-  padding: 9px 16px;
-  font-size: 14px;
-  font-family: var(--font-body);
-}
-
-.garden__search::placeholder {
-  color: var(--leaf);
-  opacity: 0.7;
-}
-
 .garden__count {
   font-size: 13px;
   color: var(--leaf);
   white-space: nowrap;
 }
 
-/* Groups the memory count + account badge so the topbar always sees
-   3 top-level flex children — adding the badge doesn't reshuffle
-   the search box or name via justify-content: space-between. */
+/* Groups the memory count + account badge so they move together
+   as one flex child on the right side of the topbar. */
 .garden__topbar-right {
   display: flex;
   align-items: center;
@@ -459,12 +440,6 @@ button {
 .blossom:hover .blossom__desc,
 .blossom:focus-visible .blossom__desc {
   opacity: 1;
-}
-
-.blossom--dim {
-  opacity: 0.12;
-  pointer-events: none;
-  filter: grayscale(60%);
 }
 
 /* ---------- panels (form + viewer) ---------- */
@@ -1071,6 +1046,21 @@ button {
   font-size: 11px;
   color: var(--leaf);
   white-space: nowrap;
+}
+
+.test-page__section-heading {
+  font-family: var(--font-display);
+  font-size: 20px;
+  margin: 32px 0 14px;
+}
+
+.test-page__empty {
+  color: var(--leaf);
+  font-size: 14px;
+}
+
+.test-page__detail--fail {
+  color: var(--bloom);
 }
 
 @media (max-width: 700px) {
