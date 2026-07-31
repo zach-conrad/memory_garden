@@ -2,7 +2,7 @@
 *
 * Implements the interactive Memory Gardens environment. 
 *
-* Manages garden navigation, memory planting, searching, viewing 
+* Manages garden navigation, memory planting, viewing
 * and rendering of blossoms while coordinating user interactions
 * the shared and private garden spaces.
 *
@@ -10,9 +10,7 @@
 */
 
 import { useCallback, useMemo, useRef, useState } from "react";
-import { useAuth } from "../context/AuthContext";
 import { useMemories } from "../hooks/useMemories";
-import { useMemorySearch } from "../hooks/useMemorySearch";
 import { isShared } from "../lib/store";
 import { WORLD_HEIGHT, WORLD_WIDTH, type Memory, type NewMemory } from "../types/memory";
 import { Blossom } from "./Blossom";
@@ -25,12 +23,9 @@ const DRAG_THRESHOLD = 6; // px of movement before a press counts as a pan
 /**
  * The garden itself (WBS 3.2 / 3.3 / 3.6): a 2D world the visitor
  * pans across by dragging. Clicking open ground plants a memory at
- * that spot; clicking a blossom opens it. The search field dims
- * non-matching blossoms instead of hiding them, so the garden's
- * geography stays stable while you look.
+ * that spot; clicking a blossom opens it.
  */
 export function Garden() {
-  const { user } = useAuth();
   const { memories, loading, error, plant } = useMemories();
 
   // Viewport offset: world is translated by this amount.
@@ -42,7 +37,6 @@ export function Garden() {
 
   const [plantingSpot, setPlantingSpot] = useState<{ x: number; y: number } | null>(null);
   const [openMemory, setOpenMemory] = useState<Memory | null>(null);
-  const [query, setQuery] = useState("");
   // Which memories are on view: your own private ones, or everyone's shared ones.
   const [viewMode, setViewMode] = useState<"private" | "shared">("shared");
 
@@ -64,7 +58,6 @@ export function Garden() {
     (e: React.PointerEvent<HTMLDivElement>) => {
       //catch if they clicked any topbar items to disable memory-form popup
       const isTopbarItem = !!(e.target as HTMLElement).closest(".garden__name") ||
-                           !!(e.target as HTMLElement).closest(".garden__search") ||
                            !!(e.target as HTMLElement).closest(".garden__count") ||
                            !!(e.target as HTMLElement).closest(".view-toggle") ||
                            !!(e.target as HTMLElement).closest(".account-badge");
@@ -130,25 +123,6 @@ export function Garden() {
     [memories, viewMode],
   );
 
-  // Searches the backend (title/body/author, scoped server-side to the
-  // same "mine or shared" visibility as the garden itself) rather than
-  // filtering already-loaded memories client-side.
-  const trimmedQuery = query.trim();
-  const {
-    results: searchResults,
-    loading: searching,
-    error: searchError,
-  } = useMemorySearch(query, user?.id ?? null);
-
-  // Search results span both private and shared memories; narrow to
-  // whichever tab is open so a match never highlights across tabs.
-  const matches = useMemo(() => {
-    if (searchResults === null) return null;
-    return new Set(
-      searchResults.filter((m) => m.isShared === (viewMode === "shared")).map((m) => m.id),
-    );
-  }, [searchResults, viewMode]);
-
   return (
     <div
       className={`garden${dragging ? " garden--dragging" : ""}`}
@@ -159,15 +133,6 @@ export function Garden() {
     >
       <header className="garden__topbar">
         <span className="garden__name">Memory Gardens</span>
-        <input
-          className="garden__search"
-          type="search"
-          placeholder="Search memories…"
-          aria-label="Search memories"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onPointerDown={(e) => e.stopPropagation()}
-        />
         <div className="garden__topbar-right" onPointerDown={(e) => e.stopPropagation()}>
           <div className="view-toggle" role="tablist" aria-label="Garden view">
             <button
@@ -206,12 +171,7 @@ export function Garden() {
         }}
       >
         {visibleMemories.map((m) => (
-          <Blossom
-            key={m.id}
-            memory={m}
-            dimmed={matches !== null && !matches.has(m.id)}
-            onOpen={setOpenMemory}
-          />
+          <Blossom key={m.id} memory={m} onOpen={setOpenMemory} />
         ))}
       </div>
 
@@ -220,17 +180,11 @@ export function Garden() {
           ? "Tending the garden…"
           : error
             ? error
-            : trimmedQuery && searching
-              ? "Searching…"
-              : trimmedQuery && searchError
-                ? searchError
-                : trimmedQuery && matches !== null && matches.size === 0
-                  ? `No memories found for "${trimmedQuery}".`
-                  : visibleMemories.length === 0
-                    ? viewMode === "private"
-                      ? "No private memories yet. Click anywhere to plant one — only you will see it."
-                      : "No shared memories yet. Click anywhere to plant one for everyone."
-                    : "Drag to wander · click open ground to plant"}
+            : visibleMemories.length === 0
+              ? viewMode === "private"
+                ? "No private memories yet. Click anywhere to plant one — only you will see it."
+                : "No shared memories yet. Click anywhere to plant one for everyone."
+              : "Drag to wander · click open ground to plant"}
       </div>
 
       {plantingSpot && (

@@ -1,7 +1,10 @@
 node_modules
 dist
 docs
+public/test-results.json
 .env
 .env.local
 *.local
 .DS_Store
+.vercel
+.env*
