@@ -2,6 +2,11 @@
 
 A shared 2D garden where memories are planted as blossoms and explored by wandering.
 
+## Milestone 4 - Test Cases and polishing program
+Milestone 4 is works on the final push to polish the final deliverable program. Test cases were developed to test basic functions of the application such as memory creation, memory storage, storage recall, and the interaction between the application's components. Other user functions tested were: login authentication and authenticated user access. 
+
+Further, elements of the application had to be removed: the search bar, editing/deletion functions, and the ability to move memories around. This was because there were struggles in getting them to operate fully. And editing/deletion functions were difficult with the SQL database. 
+
 ## Milestone 3 - Image and UI changes
 Milestone 3 works on allowing for images to be displayed, and fixing some of the UI problems (like interactive elements aggresively triggering popups). This allows the user to work with the bar above and interact with the user profile and other elements without being forced to interact with the memory creation feature. 
 
